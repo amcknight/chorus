@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+.env
+.env.local
+.DS_Store
+# vitest cache
+.vitest/
+# Claude Code's local settings - we install hooks here at runtime
+# but never want to commit machine-specific paths
+**/.claude/settings.local.json
