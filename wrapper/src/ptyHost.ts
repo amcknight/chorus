@@ -8,12 +8,34 @@ export interface PtyHostOptions {
   env?: Record<string, string>;
   /** Called when the child process exits. */
   onExit?: (code: number) => void;
+  /** When false, do NOT mutate process.stdin/stdout — use onData to receive
+   *  PTY output, and the parent terminal is left untouched. Default true. */
+  passthrough?: boolean;
+  /** Receives every chunk emitted by the PTY. Always fires; independent of passthrough. */
+  onData?: (data: string) => void;
 }
 
 export class PtyHost {
   private term: pty.IPty | undefined;
+  private stdinListener: ((chunk: Buffer) => void) | undefined;
+  private resizeListener: (() => void) | undefined;
 
   constructor(private opts: PtyHostOptions) {}
+
+  private detachStdio(): void {
+    if (this.stdinListener) {
+      process.stdin.off("data", this.stdinListener);
+      this.stdinListener = undefined;
+      if (process.stdin.isTTY) {
+        process.stdin.setRawMode(false);
+      }
+      process.stdin.pause();
+    }
+    if (this.resizeListener) {
+      process.stdout.off("resize", this.resizeListener);
+      this.resizeListener = undefined;
+    }
+  }
 
   start(): void {
     const shell = this.opts.command;
@@ -30,28 +52,37 @@ export class PtyHost {
       >,
     });
 
-    // PTY → parent stdout
-    this.term.onData((data) => process.stdout.write(data));
-
-    // parent stdin → PTY
-    if (process.stdin.isTTY) {
-      process.stdin.setRawMode(true);
+    // Always invoke onData if provided (independent of passthrough).
+    if (this.opts.onData) {
+      this.term.onData((data) => this.opts.onData!(data));
     }
-    process.stdin.resume();
-    process.stdin.on("data", (chunk) => this.term?.write(chunk.toString()));
 
-    // Resize forwarding
-    process.stdout.on("resize", () => {
-      this.term?.resize(
-        process.stdout.columns ?? 80,
-        process.stdout.rows ?? 30
-      );
-    });
+    const passthrough = this.opts.passthrough !== false;
+    if (passthrough) {
+      // PTY → parent stdout
+      this.term.onData((data) => process.stdout.write(data));
+
+      // parent stdin → PTY
+      if (process.stdin.isTTY) {
+        process.stdin.setRawMode(true);
+      }
+      process.stdin.resume();
+      this.stdinListener = (chunk: Buffer) =>
+        this.term?.write(chunk.toString());
+      process.stdin.on("data", this.stdinListener);
+
+      // Resize forwarding
+      this.resizeListener = () => {
+        this.term?.resize(
+          process.stdout.columns ?? 80,
+          process.stdout.rows ?? 30
+        );
+      };
+      process.stdout.on("resize", this.resizeListener);
+    }
 
     this.term.onExit(({ exitCode }) => {
-      if (process.stdin.isTTY) {
-        process.stdin.setRawMode(false);
-      }
+      this.detachStdio();
       this.opts.onExit?.(exitCode);
     });
   }
@@ -77,6 +108,7 @@ export class PtyHost {
   }
 
   stop(): void {
+    this.detachStdio();
     this.term?.kill();
   }
 }
