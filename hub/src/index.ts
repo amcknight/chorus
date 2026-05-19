@@ -36,6 +36,9 @@ const server = await createHubServer({
           socket: ws,
         });
         console.log(`[hub] wrapper "${parsed.name}" registered`);
+        clients.broadcast(
+          JSON.stringify({ type: "queue_update", wrappers: wrappers.snapshot() })
+        );
       } else if (parsed.type === "status") {
         if (registeredName) {
           wrappers.updateState(registeredName, parsed.state, parsed.summary);
@@ -46,6 +49,9 @@ const server = await createHubServer({
       if (registeredName) {
         wrappers.remove(registeredName);
         console.log(`[hub] wrapper "${registeredName}" disconnected`);
+        clients.broadcast(
+          JSON.stringify({ type: "queue_update", wrappers: wrappers.snapshot() })
+        );
       }
     });
   },
