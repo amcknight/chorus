@@ -52,8 +52,9 @@ export class TermHubClient {
       try {
         const parsed = HubToClientMessage.parse(JSON.parse(data.toString()));
         this.opts.onMessage(parsed);
-      } catch {
-        // ignore malformed
+      } catch (err) {
+        // Surface protocol mismatches; silent drops are too easy to miss.
+        console.warn("[tui] bad message from hub", err);
       }
     });
     ws.on("close", () => {
