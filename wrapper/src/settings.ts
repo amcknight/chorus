@@ -15,7 +15,12 @@ interface SettingsShape {
   [k: string]: unknown;
 }
 
-const HOOK_EVENTS = ["Notification", "Stop", "PermissionRequest"] as const;
+const HOOK_EVENTS = [
+  "Notification",
+  "Stop",
+  "PermissionRequest",
+  "PostToolUseFailure",
+] as const;
 
 export function installChorusHooks(opts: {
   repoPath: string;
