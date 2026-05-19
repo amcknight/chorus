@@ -1,0 +1,23 @@
+{
+  "name": "@chorus/hub",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "bin": {
+    "chorus-hub": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@chorus/proto": "*",
+    "express": "^4.19.0",
+    "ws": "^8.16.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/ws": "^8.5.10"
+  }
+}
