@@ -1,0 +1,22 @@
+{
+  "name": "@chorus/wrapper",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "bin": {
+    "chorus-wrapper": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@chorus/proto": "*",
+    "node-pty": "^1.0.0",
+    "ws": "^8.16.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.10"
+  }
+}
