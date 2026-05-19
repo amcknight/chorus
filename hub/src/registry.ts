@@ -25,6 +25,10 @@ export class WrapperRegistry {
   }): void {
     const existing = this.wrappers.get(input.name);
     if (existing) {
+      console.warn(
+        `[hub] wrapper "${input.name}" re-registered; closing previous socket. ` +
+          `If two wrappers share a name they will hijack each other — use distinct --name values.`
+      );
       existing.socket.close();
     }
     this.wrappers.set(input.name, {
