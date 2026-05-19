@@ -1,0 +1,25 @@
+{
+  "name": "@chorus/term",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "bin": {
+    "chorus-tui": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@chorus/proto": "*",
+    "ink": "^5.0.0",
+    "react": "^18.2.0",
+    "ws": "^8.16.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/ws": "^8.5.10",
+    "ink-testing-library": "^4.0.0"
+  }
+}
