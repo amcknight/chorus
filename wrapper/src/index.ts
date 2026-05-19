@@ -89,6 +89,8 @@ const hubClient = new HubClient({
   onMessage: (msg) => {
     if (msg.type === "inject_input") {
       ptyHost.writeInjectedInput(msg.text);
+    } else if (msg.type === "inject_keys") {
+      ptyHost.writeKeys(msg.text);
     } else if (msg.type === "interrupt") {
       ptyHost.interrupt();
     }

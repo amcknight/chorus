@@ -43,6 +43,12 @@ describe("wrapper protocol", () => {
     expect(parsed.type).toBe("interrupt");
   });
 
+  it("parses an inject_keys command from hub", () => {
+    const raw = { type: "inject_keys", forEvent: "ev_1", text: "y" };
+    const parsed = HubToWrapperMessage.parse(raw);
+    expect(parsed.type).toBe("inject_keys");
+  });
+
   it("rejects unknown message type", () => {
     expect(() =>
       WrapperToHubMessage.parse({ type: "frobnicate" })

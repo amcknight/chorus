@@ -51,6 +51,16 @@ export const InjectInputMessage = z.object({
 });
 export type InjectInputMessage = z.infer<typeof InjectInputMessage>;
 
+// Raw key injection — no implicit newline. For single keystrokes ('y'),
+// arrow sequences ('\x1b[A'), or anything that an Enter-terminated line
+// would mangle.
+export const InjectKeysMessage = z.object({
+  type: z.literal("inject_keys"),
+  forEvent: z.string(),
+  text: z.string(),
+});
+export type InjectKeysMessage = z.infer<typeof InjectKeysMessage>;
+
 export const InterruptMessage = z.object({
   type: z.literal("interrupt"),
 });
@@ -64,6 +74,7 @@ export type SetPriorityMessage = z.infer<typeof SetPriorityMessage>;
 
 export const HubToWrapperMessage = z.discriminatedUnion("type", [
   InjectInputMessage,
+  InjectKeysMessage,
   InterruptMessage,
   SetPriorityMessage,
 ]);
