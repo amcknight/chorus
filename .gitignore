@@ -7,6 +7,8 @@ dist/
 .DS_Store
 # vitest cache
 .vitest/
+# Brainstorming visual companion sessions (mockups + state)
+.superpowers/
 # Claude Code's local settings - we install hooks here at runtime
 # but never want to commit machine-specific paths
 **/.claude/settings.local.json
