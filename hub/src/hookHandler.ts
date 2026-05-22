@@ -44,11 +44,18 @@ export function handleHook(
       ctx.wrappers.updateState(wrapperName, "waiting_for_input", payload.message);
       return;
     case "Stop":
-      ctx.wrappers.updateState(wrapperName, "finished");
+      // Claude finished a turn — back to idle, awaiting next user input.
+      ctx.wrappers.updateState(wrapperName, "idle");
       return;
     case "PostToolUseFailure":
       // Track but don't enqueue; status only.
       ctx.wrappers.updateState(wrapperName, "working", "tool failure");
+      return;
+    case "SessionStart":
+      ctx.wrappers.updateState(wrapperName, "idle");
+      return;
+    case "UserPromptSubmit":
+      ctx.wrappers.updateState(wrapperName, "working");
       return;
   }
 }

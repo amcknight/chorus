@@ -6,6 +6,8 @@ export const HookEventName = z.enum([
   "Stop",
   "PermissionRequest",
   "PostToolUseFailure",
+  "SessionStart",
+  "UserPromptSubmit",
 ]);
 export type HookEventName = z.infer<typeof HookEventName>;
 

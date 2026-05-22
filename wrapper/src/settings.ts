@@ -20,6 +20,8 @@ const HOOK_EVENTS = [
   "Stop",
   "PermissionRequest",
   "PostToolUseFailure",
+  "SessionStart",
+  "UserPromptSubmit",
 ] as const;
 
 export function installChorusHooks(opts: {

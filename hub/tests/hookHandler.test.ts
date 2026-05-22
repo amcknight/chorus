@@ -47,7 +47,7 @@ describe("handleHook", () => {
     );
   });
 
-  it("ignores Stop (updates state, does not enqueue)", () => {
+  it("Stop returns wrapper to idle without enqueueing", () => {
     const { wrappers, orch } = setup();
     const spy = vi.spyOn(orch, "enqueueAttentionRequest");
     handleHook("backend", {
@@ -55,7 +55,25 @@ describe("handleHook", () => {
       hook_event_name: "Stop",
     }, { wrappers, orch });
     expect(spy).not.toHaveBeenCalled();
-    expect(wrappers.get("backend")?.state).toBe("finished");
+    expect(wrappers.get("backend")?.state).toBe("idle");
+  });
+
+  it("SessionStart marks wrapper idle", () => {
+    const { wrappers, orch } = setup();
+    handleHook("backend", {
+      session_id: "s1",
+      hook_event_name: "SessionStart",
+    }, { wrappers, orch });
+    expect(wrappers.get("backend")?.state).toBe("idle");
+  });
+
+  it("UserPromptSubmit marks wrapper working", () => {
+    const { wrappers, orch } = setup();
+    handleHook("backend", {
+      session_id: "s1",
+      hook_event_name: "UserPromptSubmit",
+    }, { wrappers, orch });
+    expect(wrappers.get("backend")?.state).toBe("working");
   });
 
   it("does nothing if wrapper is not registered", () => {
