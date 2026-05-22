@@ -2,7 +2,7 @@ import * as pty from "node-pty";
 import os from "node:os";
 
 export interface PtyHostOptions {
-  command: string;             // e.g. "claude" or "claude.cmd"
+  command: string;             // resolved executable (Windows: full path with extension)
   args?: string[];
   cwd: string;
   env?: Record<string, string>;

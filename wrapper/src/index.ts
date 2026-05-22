@@ -1,7 +1,26 @@
+import fs from "node:fs";
 import path from "node:path";
 import { installChorusHooks } from "./settings.js";
 import { HubClient } from "./hubClient.js";
 import { PtyHost } from "./ptyHost.js";
+
+// ConPTY's CreateProcess does not honour PATHEXT for bare names, so on Windows
+// we resolve `claude` against PATH ourselves and pick whichever shim/exe exists
+// (npm install gives claude.cmd, the standalone installer gives claude.exe).
+function resolveDefaultCommand(): string {
+  if (process.platform !== "win32") return "claude";
+  const exts = (process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD")
+    .split(";")
+    .filter(Boolean);
+  const dirs = (process.env.PATH ?? "").split(path.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    for (const ext of exts) {
+      const candidate = path.join(dir, "claude" + ext);
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  }
+  return "claude.exe";
+}
 
 interface ParsedArgs {
   name: string;
@@ -43,8 +62,7 @@ function parseArgs(): ParsedArgs {
   }
 
   repo ??= process.cwd();
-  // Default command per platform
-  command ??= process.platform === "win32" ? "claude.cmd" : "claude";
+  command ??= resolveDefaultCommand();
 
   return {
     name,
