@@ -26,7 +26,7 @@ describe("HubClient", () => {
     });
   }
 
-  it("sends register on connect", async () => {
+  it("sends register then status:idle on connect", async () => {
     const { port, received } = await startServer();
     client = new HubClient({
       hubUrl: `ws://127.0.0.1:${port}/wrapper`,
@@ -36,12 +36,17 @@ describe("HubClient", () => {
     });
     client.start();
     await new Promise((r) => setTimeout(r, 100));
-    expect(received).toHaveLength(1);
-    const msg = JSON.parse(received[0]!);
-    expect(msg).toMatchObject({
+    expect(received).toHaveLength(2);
+    expect(JSON.parse(received[0]!)).toMatchObject({
       type: "register",
       name: "backend",
       repoPath: "/tmp/x",
+    });
+    // SessionStart hook racing against ws registration means we can't rely on
+    // hooks to transition out of "starting" — wrapper self-reports idle.
+    expect(JSON.parse(received[1]!)).toMatchObject({
+      type: "status",
+      state: "idle",
     });
   });
 

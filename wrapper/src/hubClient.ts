@@ -49,6 +49,11 @@ export class HubClient {
           capabilities: this.opts.capabilities,
         })
       );
+      // Claude's SessionStart hook can fire before this WebSocket finishes
+      // registering, leaving the wrapper stuck in "starting". Self-report
+      // idle immediately after register so the TUI reflects the steady state
+      // even if SessionStart raced past us.
+      ws.send(JSON.stringify({ type: "status", state: "idle" }));
     });
 
     ws.on("message", (data) => {

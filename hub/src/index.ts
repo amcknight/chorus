@@ -42,6 +42,9 @@ const server = await createHubServer({
       } else if (parsed.type === "status") {
         if (registeredName) {
           wrappers.updateState(registeredName, parsed.state, parsed.summary);
+          clients.broadcast(
+            JSON.stringify({ type: "queue_update", wrappers: wrappers.snapshot() })
+          );
         }
       }
     });
